@@ -1,0 +1,31 @@
+<fieldset class="product-fieldset" [disabled]="disabled">
+  <legend class="section-title">1. Select a product</legend>
+
+  <div class="product-grid">
+    <label
+      *ngFor="let product of products; trackBy: trackByProductId"
+      class="product-card"
+      [class.selected]="product.id === selectedProductId"
+      [class.out-of-stock]="product.stock === 0"
+    >
+      <input
+        type="radio"
+        name="product"
+        [value]="product.id"
+        [checked]="product.id === selectedProductId"
+        [disabled]="disabled || product.stock === 0"
+        (change)="selectProduct(product)"
+      />
+      <span class="product-body">
+        <span class="product-heading">
+          <span class="product-name">{{ product.name }}</span>
+          <span class="product-id">{{ product.id }}</span>
+        </span>
+        <span class="product-price">฿{{ product.price | number }}</span>
+        <span class="stock-badge" [class.no-stock]="product.stock === 0">
+          {{ product.stock === 0 ? 'Out of stock' : product.stock + ' in stock' }}
+        </span>
+      </span>
+    </label>
+  </div>
+</fieldset>

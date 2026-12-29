@@ -1,0 +1,6 @@
+.agents/
+.opencode/
+skills-lock.json
+.DS_Store
+docs/*.pdf
+OLDREADME.md

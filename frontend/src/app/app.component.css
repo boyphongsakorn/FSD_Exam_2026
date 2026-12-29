@@ -1,0 +1,29 @@
+.app-header {
+  background: #0f172a;
+  color: #fff;
+}
+
+.app-header-inner {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.brand-name {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}

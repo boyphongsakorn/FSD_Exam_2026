@@ -1,0 +1,53 @@
+<main class="order-page">
+  <header class="page-header">
+    <p class="eyebrow">Internal ordering</p>
+    <h1>Product Ordering</h1>
+    <p class="subtitle">Choose one product and a quantity. Prices and stock are loaded from the server.</p>
+  </header>
+
+  <div class="feedback-stack" aria-live="polite">
+    <section *ngIf="lastOrder" class="alert alert-success" role="status">
+      <strong>Order placed successfully.</strong>
+      <span>
+        Order #{{ lastOrder.orderId }} · {{ lastOrder.quantity }} × {{ productName(lastOrder.productId) }} ·
+        Total ฿{{ lastOrder.totalAmount | number }}
+      </span>
+    </section>
+
+    <section *ngIf="submitError" class="alert alert-error" role="alert">
+      {{ submitError }}
+    </section>
+  </div>
+
+  <section *ngIf="loading" class="state-card" aria-live="polite">
+    Loading products…
+  </section>
+
+  <section *ngIf="!loading && loadError && products.length === 0" class="state-card error-state" role="alert">
+    <p>{{ loadError }}</p>
+    <button type="button" class="secondary-button" (click)="loadProducts(true)">Retry</button>
+  </section>
+
+  <ng-container *ngIf="!loading && products.length > 0">
+    <div *ngIf="loadError" class="alert alert-warning refresh-warning" role="status">
+      <span>{{ loadError }}</span>
+      <button type="button" class="text-button" (click)="loadProducts(false)">Retry refresh</button>
+    </div>
+
+    <div class="order-layout">
+      <app-product-list
+        [products]="products"
+        [selectedProductId]="selectedProductId"
+        [disabled]="submitting"
+        (productSelected)="onProductSelected($event)"
+      ></app-product-list>
+
+      <app-order-form
+        [selectedProduct]="selectedProduct"
+        [submitting]="submitting"
+        [resetToken]="resetToken"
+        (submitOrder)="onPlaceOrder($event)"
+      ></app-order-form>
+    </div>
+  </ng-container>
+</main>

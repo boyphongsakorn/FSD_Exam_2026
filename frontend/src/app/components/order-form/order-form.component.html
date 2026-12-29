@@ -1,0 +1,55 @@
+<section class="order-card" aria-labelledby="order-form-title">
+  <h2 id="order-form-title" class="section-title">2. Quantity and total</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div *ngIf="selectedProduct as product; else noSelection" class="selected-summary">
+      <div>
+        <span class="summary-label">Selected</span>
+        <strong>{{ product.name }}</strong>
+      </div>
+      <div>
+        <span class="summary-label">Unit price</span>
+        <span>฿{{ product.price | number }}</span>
+      </div>
+      <div>
+        <span class="summary-label">Available</span>
+        <span>{{ product.stock }} in stock</span>
+      </div>
+    </div>
+
+    <ng-template #noSelection>
+      <p class="hint no-selection">Select a product to continue.</p>
+    </ng-template>
+
+    <div class="field">
+      <label class="field-label" for="quantity">Quantity</label>
+      <input
+        id="quantity"
+        class="quantity-input"
+        [class.invalid]="quantityError"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        formControlName="quantity"
+        [attr.max]="selectedProduct ? selectedProduct.stock : null"
+        [attr.aria-invalid]="quantityError ? 'true' : null"
+        aria-describedby="quantity-help quantity-error"
+      />
+      <p id="quantity-help" class="hint" *ngIf="selectedProduct">
+        Enter a whole number from 1 to {{ selectedProduct.stock }}.
+      </p>
+      <p id="quantity-error" class="field-error" role="alert" *ngIf="quantityError">{{ quantityError }}</p>
+    </div>
+
+    <div class="total-row" aria-live="polite">
+      <span>Estimated total</span>
+      <strong class="total-amount">฿{{ estimatedTotal | number }}</strong>
+    </div>
+
+    <button type="submit" class="primary-button" [disabled]="!canSubmit">
+      <span *ngIf="submitting" class="spinner" aria-hidden="true"></span>
+      {{ submitting ? 'Placing order…' : 'Place order' }}
+    </button>
+  </form>
+</section>
