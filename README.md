@@ -13,7 +13,7 @@
 
 ---
 
-## 1. วิธีรันโปรเจกต์
+## วิธีรันโปรเจกต์
 
 ### วิธีที่แนะนำ: Docker Compose
 
@@ -62,7 +62,7 @@ docker compose up --build -d
 - **FK:** `orders.product_id → products.id` การันตีว่า order ต้องอ้างถึงสินค้าที่มีจริง
 - **Index:** `idx_orders_product_id` บน `orders(product_id)` ช่วย JOIN/group รายงานยอดขายและค้น order ตามสินค้า ลด full scan
 - **ถ้าตัด stock สำเร็จแต่ insert order ล้มเหลว:** ต้อง rollback การตัด stock ด้วย ไม่เช่นนั้น stock หายโดยไม่มี order; ใช้ `@Transactional` และ `saveAndFlush` เพื่อให้ database undo ทั้งหมด
-- SQL รายงานยอดขายดูที่ `docs/sales-report.sql` (สรุปอยู่ในหัวข้อ 2 ด้านบน)
+- SQL รายงานยอดขายดูที่ `docs/sales-report.sql`
 
 ### ข้อ 5: Code Review & Software Engineering
 
@@ -75,93 +75,55 @@ docker compose up --build -d
 5. ไม่กัน duplicate retry → ใช้ idempotency key
 6. ผูก HTTP กับ DB ตรง ๆ ทดสอบและดูแลยาก → แยก handler / service / repository
 
-**Refactor เป็น Java:**
+**Pseudocode refactor (Java):**
 
 ```java
-@RestController
-@RequestMapping("/api/orders")
-public class OrderController {
-
-    private final OrderService orderService;
-
-    public OrderController(OrderService orderService) {
-        this.orderService = orderService;
-    }
-
-    @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
-        OrderResponse response = orderService.createOrder(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
+// Controller: รับ HTTP + validate DTO แล้ว delegate ไป Service
+@PostMapping("/api/orders")
+ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
+    OrderResponse result = orderService.createOrder(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(result); // 201
 }
+
+// Service: business logic ทั้งหมดอยู่ใน transaction เดียว
+@Transactional
+OrderResponse createOrder(CreateOrderRequest request) {
+    validateProductIdAndQuantity(request); // ว่าง/ไม่ใช่จำนวนเต็มบวก -> 400
+
+    Product product = productRepository.findById(request.productId())
+            .orElseThrow(() -> new ProductNotFoundException(request.productId())); // 404
+
+    int updated = productRepository.decrementStockIfAvailable(
+            request.productId(), request.quantity());
+    if (updated == 0) {
+        throw new InsufficientStockException(request.productId()); // 409
+    }
+
+    Order order = orderRepository.saveAndFlush(new Order(
+            request.productId(),
+            request.quantity(),
+            product.getPrice(),          // ใช้ราคาจาก DB เท่านั้น
+            OrderStatus.COMPLETED));
+    // saveAndFlush ทำให้ DB error เกิดใน transaction นี้ -> rollback ทั้ง stock และ order
+
+    long totalAmount = (long) product.getPrice() * request.quantity();
+    return new OrderResponse(order.getId(), request.productId(),
+            request.quantity(), totalAmount);
+}
+
+// Repository: atomic conditional update กัน oversell
+@Modifying(clearAutomatically = true, flushAutomatically = true)
+@Query("""
+        UPDATE Product p
+           SET p.stock = p.stock - :quantity
+         WHERE p.id = :productId
+           AND p.stock >= :quantity
+        """)
+int decrementStockIfAvailable(@Param("productId") String productId,
+                              @Param("quantity") int quantity);
 ```
 
-```java
-@Service
-public class OrderService {
-
-    private final ProductRepository productRepository;
-    private final OrderRepository orderRepository;
-
-    public OrderService(ProductRepository productRepository, OrderRepository orderRepository) {
-        this.productRepository = productRepository;
-        this.orderRepository = orderRepository;
-    }
-
-    @Transactional
-    public OrderResponse createOrder(CreateOrderRequest request) {
-        validate(request);
-
-        String productId = request.productId();
-        int quantity = request.quantity();
-
-        // ราคาใช้จาก product ในฐานข้อมูลเท่านั้น
-        Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new ProductNotFoundException(productId));
-
-        int updated = productRepository.decrementStockIfAvailable(productId, quantity);
-        if (updated == 0) {
-            throw new InsufficientStockException(productId);
-        }
-
-        Order order = new Order(productId, quantity, product.getPrice(), OrderStatus.COMPLETED);
-        // flush เพื่อให้ database error เกิดภายใน transaction นี้และ rollback ทั้งหมด
-        Order saved = orderRepository.saveAndFlush(order);
-
-        long totalAmount = (long) product.getPrice() * quantity;
-        return new OrderResponse(saved.getId(), productId, quantity, totalAmount);
-    }
-
-    private void validate(CreateOrderRequest request) {
-        if (request == null) {
-            throw new InvalidOrderException("Request body is required");
-        }
-        if (request.productId() == null || request.productId().isBlank()) {
-            throw new InvalidOrderException("productId is required");
-        }
-        if (request.quantity() == null || request.quantity() <= 0) {
-            throw new InvalidOrderException("quantity must be greater than 0");
-        }
-    }
-}
-```
-
-```java
-public interface ProductRepository extends JpaRepository<Product, String> {
-
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            UPDATE Product p
-               SET p.stock = p.stock - :quantity
-             WHERE p.id = :productId
-               AND p.stock >= :quantity
-            """)
-    int decrementStockIfAvailable(@Param("productId") String productId,
-                                  @Param("quantity") int quantity);
-}
-```
-
-`@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}`
+`@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}` (โค้ดจริงอยู่ใน `backend/src/main/java/com/example/ordering/`)
 
 **ข้อดีต่อการทดสอบ/ดูแล:** test handler ได้ด้วยการ mock service, test business rule ใน service ได้โดยไม่ต้องมี HTTP, test SQL/transaction ใน repository และแก้กฎราคา/stock โดยไม่กระทบ layer HTTP
 
@@ -213,10 +175,3 @@ public interface ProductRepository extends JpaRepository<Product, String> {
 - **JWT/OAuth token ฝั่ง server:** ตรวจ signature, issuer, audience, algorithm ที่อนุญาต (ห้าม `none`), `exp`, `nbf` (เผื่อ clock skew เล็กน้อย), type/scope/role และนโยบาย revoke; ห้ามเชื่อ claim ก่อนตรวจ signature และใช้ HTTPS
 
 ---
-
-## 4. ขอบเขตและสมมติฐาน
-
-- ราคา/ยอดรวมเป็นจำนวนเต็มบาท, 1 order = 1 สินค้า, ไม่มีระบบ login/payment ตามโจทย์
-- ยังไม่ทำ idempotency เต็มรูปแบบ (อธิบายแนวทางไว้ในข้อ 3)
-- Seed ข้อมูลผ่าน `db/data.sql` แบบ idempotent; ถ้าต้องการ reset stock ให้ใช้ `docker compose down -v`
-- รหัสผ่านใน Compose เป็นค่าระดับ development เท่านั้น ไม่ควรใช้ใน production
