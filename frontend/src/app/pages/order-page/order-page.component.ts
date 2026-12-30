@@ -56,7 +56,7 @@ export class OrderPageComponent implements OnInit {
       request.quantity <= 0 ||
       request.quantity > product.stock
     ) {
-      this.submitError = 'Please select a product and enter a valid quantity within available stock.';
+      this.submitError = 'กรุณาเลือกสินค้าและกรอกจำนวนที่ถูกต้องตามสต็อกที่มี';
       return;
     }
 
@@ -96,8 +96,8 @@ export class OrderPageComponent implements OnInit {
       error: () => {
         this.loading = false;
         this.loadError = this.products.length === 0
-          ? 'Unable to load products. Please check that the backend is running and try again.'
-          : 'Your order was placed, but stock could not be refreshed. Please retry.';
+          ? 'ไม่สามารถโหลดรายการสินค้าได้ กรุณาตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่แล้วลองอีกครั้ง'
+          : 'สั่งซื้อสำเร็จ แต่ไม่สามารถอัปเดตสต็อกได้ กรุณาลองโหลดใหม่อีกครั้ง';
       }
     });
   }
@@ -107,23 +107,19 @@ export class OrderPageComponent implements OnInit {
   }
 
   private describeOrderError(error: HttpErrorResponse): string {
-    const serverDetail = error.error?.detail || error.error?.message;
-    if (typeof serverDetail === 'string' && serverDetail.trim().length > 0) {
-      return serverDetail;
-    }
     switch (error.status) {
       case 0:
-        return 'Cannot reach the server. Check your connection and try again.';
+        return 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
       case 400:
-        return 'The order request is invalid. Check the selected product and quantity.';
+        return 'ข้อมูลคำสั่งซื้อไม่ถูกต้อง กรุณาตรวจสอบสินค้าและจำนวน';
       case 404:
-        return 'The selected product no longer exists. Refresh the product list.';
+        return 'ไม่พบสินค้าที่เลือก กรุณาโหลดรายการสินค้าใหม่';
       case 409:
-        return 'Not enough stock for the requested quantity. Refresh and try again.';
+        return 'สินค้ามีไม่พอสำหรับจำนวนที่สั่ง กรุณาลองใหม่';
       case 500:
-        return 'The server could not complete the order. Please try again later.';
+        return 'เซิร์ฟเวอร์ไม่สามารถทำรายการได้ กรุณาลองใหม่ภายหลัง';
       default:
-        return 'Could not place the order. Please try again.';
+        return 'ไม่สามารถสั่งซื้อได้ กรุณาลองอีกครั้ง';
     }
   }
 }

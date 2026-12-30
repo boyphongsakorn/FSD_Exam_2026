@@ -1,5 +1,5 @@
 <fieldset class="product-fieldset" [disabled]="disabled">
-  <legend class="section-title">1. Select a product</legend>
+  <legend class="section-title">1. เลือกสินค้า</legend>
 
   <div class="product-grid">
     <label
@@ -23,7 +23,7 @@
         </span>
         <span class="product-price">฿{{ product.price | number }}</span>
         <span class="stock-badge" [class.no-stock]="product.stock === 0">
-          {{ product.stock === 0 ? 'Out of stock' : product.stock + ' in stock' }}
+          {{ product.stock === 0 ? 'สินค้าหมด' : 'คงเหลือ ' + product.stock + ' ชิ้น' }}
         </span>
       </span>
     </label>

@@ -1,28 +1,28 @@
 <section class="order-card" aria-labelledby="order-form-title">
-  <h2 id="order-form-title" class="section-title">2. Quantity and total</h2>
+  <h2 id="order-form-title" class="section-title">2. จำนวนและยอดรวม</h2>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <div *ngIf="selectedProduct as product; else noSelection" class="selected-summary">
       <div>
-        <span class="summary-label">Selected</span>
+        <span class="summary-label">เลือกแล้ว</span>
         <strong>{{ product.name }}</strong>
       </div>
       <div>
-        <span class="summary-label">Unit price</span>
+        <span class="summary-label">ราคาต่อชิ้น</span>
         <span>฿{{ product.price | number }}</span>
       </div>
       <div>
-        <span class="summary-label">Available</span>
-        <span>{{ product.stock }} in stock</span>
+        <span class="summary-label">คงเหลือ</span>
+        <span>{{ product.stock }} ชิ้น</span>
       </div>
     </div>
 
     <ng-template #noSelection>
-      <p class="hint no-selection">Select a product to continue.</p>
+      <p class="hint no-selection">กรุณาเลือกสินค้าเพื่อดำเนินการต่อ</p>
     </ng-template>
 
     <div class="field">
-      <label class="field-label" for="quantity">Quantity</label>
+      <label class="field-label" for="quantity">จำนวน</label>
       <input
         id="quantity"
         class="quantity-input"
@@ -37,19 +37,18 @@
         aria-describedby="quantity-help quantity-error"
       />
       <p id="quantity-help" class="hint" *ngIf="selectedProduct">
-        Enter a whole number from 1 to {{ selectedProduct.stock }}.
+        กรอกจำนวนเต็มตั้งแต่ 1 ถึง {{ selectedProduct.stock }}
       </p>
       <p id="quantity-error" class="field-error" role="alert" *ngIf="quantityError">{{ quantityError }}</p>
     </div>
 
     <div class="total-row" aria-live="polite">
-      <span>Estimated total</span>
+      <span>ยอดรวมประมาณ</span>
       <strong class="total-amount">฿{{ estimatedTotal | number }}</strong>
     </div>
 
     <button type="submit" class="primary-button" [disabled]="!canSubmit">
-      <span *ngIf="submitting" class="spinner" aria-hidden="true"></span>
-      {{ submitting ? 'Placing order…' : 'Place order' }}
+      {{ submitting ? 'กำลังสั่งซื้อ...' : 'สั่งซื้อ' }}
     </button>
   </form>
 </section>

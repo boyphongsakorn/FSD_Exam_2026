@@ -1,16 +1,16 @@
 <main class="order-page">
   <header class="page-header">
-    <p class="eyebrow">Internal ordering</p>
-    <h1>Product Ordering</h1>
-    <p class="subtitle">Choose one product and a quantity. Prices and stock are loaded from the server.</p>
+    <p class="eyebrow">ระบบสั่งซื้อภายใน</p>
+    <h1>สั่งซื้อสินค้า</h1>
+    <p class="subtitle">เลือกสินค้า 1 รายการและกรอกจำนวน ราคาและสต็อกจะโหลดจากเซิร์ฟเวอร์</p>
   </header>
 
   <div class="feedback-stack" aria-live="polite">
     <section *ngIf="lastOrder" class="alert alert-success" role="status">
-      <strong>Order placed successfully.</strong>
+      <strong>สั่งซื้อสำเร็จ</strong>
       <span>
-        Order #{{ lastOrder.orderId }} · {{ lastOrder.quantity }} × {{ productName(lastOrder.productId) }} ·
-        Total ฿{{ lastOrder.totalAmount | number }}
+        คำสั่งซื้อ #{{ lastOrder.orderId }} · {{ lastOrder.quantity }} × {{ productName(lastOrder.productId) }} ·
+        รวม ฿{{ lastOrder.totalAmount | number }}
       </span>
     </section>
 
@@ -20,18 +20,18 @@
   </div>
 
   <section *ngIf="loading" class="state-card" aria-live="polite">
-    Loading products…
+    กำลังโหลดสินค้า...
   </section>
 
   <section *ngIf="!loading && loadError && products.length === 0" class="state-card error-state" role="alert">
     <p>{{ loadError }}</p>
-    <button type="button" class="secondary-button" (click)="loadProducts(true)">Retry</button>
+    <button type="button" class="secondary-button" (click)="loadProducts(true)">ลองอีกครั้ง</button>
   </section>
 
   <ng-container *ngIf="!loading && products.length > 0">
     <div *ngIf="loadError" class="alert alert-warning refresh-warning" role="status">
       <span>{{ loadError }}</span>
-      <button type="button" class="text-button" (click)="loadProducts(false)">Retry refresh</button>
+      <button type="button" class="text-button" (click)="loadProducts(false)">ลองโหลดใหม่</button>
     </div>
 
     <div class="order-layout">

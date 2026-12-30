@@ -79,6 +79,6 @@ describe('OrderFormComponent', () => {
 
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
     expect(button.disabled).toBeTrue();
-    expect(button.textContent).toContain('Placing order');
+    expect(button.textContent).toContain('กำลังสั่งซื้อ');
   });
 });

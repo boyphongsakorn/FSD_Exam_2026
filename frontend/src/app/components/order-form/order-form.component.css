@@ -1,87 +1,69 @@
 .order-card {
-  background: var(--surface);
+  padding: 12px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .selected-summary {
   display: grid;
-  gap: 0.5rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--surface-muted);
-  border-radius: 10px;
-  padding: 0.875rem;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
+  gap: 8px;
+  padding: 8px 0 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
 }
 
 .selected-summary > div {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 2px;
   min-width: 0;
 }
 
 .summary-label {
   color: var(--muted);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .no-selection {
-  margin-bottom: 1rem;
+  margin: 8px 0 12px;
 }
 
 .field {
-  margin-bottom: 1rem;
+  margin-bottom: 12px;
 }
 
 .field-label {
   display: block;
-  font-weight: 600;
-  margin-bottom: 0.4rem;
+  margin-bottom: 4px;
 }
 
 .quantity-input {
   width: 100%;
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: #fff;
-}
-
-.quantity-input:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  border-color: var(--primary);
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
 }
 
 .quantity-input.invalid {
-  border-color: var(--error-text);
+  border-color: var(--error);
 }
 
 .quantity-input:disabled {
-  background: #f1f5f9;
+  background: var(--light);
   cursor: not-allowed;
 }
 
 .total-row {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  padding-top: 0.875rem;
-  margin-bottom: 1rem;
-  border-top: 1px dashed var(--border);
+  gap: 16px;
+  padding: 8px 0 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
 }
 
 .total-amount {
-  font-size: 1.5rem;
-  color: var(--text);
+  font-size: 16px;
 }
 
 @media (max-width: 480px) {

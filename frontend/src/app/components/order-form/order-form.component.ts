@@ -51,15 +51,15 @@ export class OrderFormComponent implements OnChanges {
       return null;
     }
     if (control.errors['required']) {
-      return 'Enter a quantity.';
+      return 'กรุณากรอกจำนวน';
     }
     if (control.errors['positiveInteger']) {
-      return 'Quantity must be a whole number greater than 0.';
+      return 'จำนวนต้องเป็นจำนวนเต็มมากกว่า 0';
     }
     if (control.errors['max']) {
-      return `Only ${this.selectedProduct?.stock ?? 0} item(s) in stock.`;
+      return `สินค้ามีคงเหลือเพียง ${this.selectedProduct?.stock ?? 0} ชิ้น`;
     }
-    return 'Invalid quantity.';
+    return 'จำนวนไม่ถูกต้อง';
   }
 
   get estimatedTotal(): number {
