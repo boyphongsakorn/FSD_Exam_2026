@@ -5,9 +5,11 @@
 | ส่วน | เทคโนโลยี |
 | --- | --- |
 | Frontend | Angular 15.2 (core 15.2.10, CLI 15.2.11), TypeScript, RxJS |
-| Backend | Java 17, Spring Boot **3.0.4**, Spring Web, Spring Data JPA, Validation, Spring SQL Init |
+| Backend | Java 17, Spring Boot **3.0.4**, Spring Web, Spring JDBC (`JdbcTemplate`), Validation, Lombok, Spring SQL Init |
 | Database | PostgreSQL 15 |
 | Runtime | Docker Compose |
+
+โครงสร้าง backend แยกตาม layer แบบ `eag_formback-end`: `controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/`, `constants/`, `exception/`
 
 ## เอกสาร
 

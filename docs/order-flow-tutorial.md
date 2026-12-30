@@ -4,7 +4,7 @@
 
 ภาพรวมเมื่อผู้ใช้สั่งซื้อ 1 รายการ:
 
-![Order flow จาก Angular UI ผ่าน Nginx, Spring Boot Controller, OrderService, JPA Repository ไปยัง PostgreSQL](images/order-flow.svg)
+![Order flow จาก Angular UI ผ่าน Nginx, Spring Boot Controller, OrderService, JDBC Repository ไปยัง PostgreSQL](images/order-flow.svg)
 
 ```text
 Angular UI (http://localhost:4200)
@@ -13,7 +13,7 @@ Angular UI (http://localhost:4200)
    ▼
 Nginx (frontend container) proxy /api/* → http://backend:8080
    ▼
-Spring Boot Controller → Service (@Transactional) → JPA Repository
+Spring Boot Controller → Service Interface → ServiceImpl (@Transactional) → JDBC RepositoryImpl (`JdbcTemplate`)
    ▼
 PostgreSQL 15 (database: ordering)
 ```
@@ -57,7 +57,7 @@ docker compose ps
 
 1. `OrderPageComponent.ngOnInit()` เรียก `loadProducts(true)`
 2. `ProductService.getProducts()` ยิง `GET /api/products`
-3. ผ่าน Nginx proxy ไปที่ `ProductController` → `ProductService` → `ProductRepository`
+3. ผ่าน Nginx proxy ไปที่ `ProductController` → `ProductService`/`ProductServiceImpl` → `ProductRepository`/`ProductRepositoryImpl` (JdbcTemplate)
 4. Database ตอบข้อมูลจากตาราง `products` กลับมาเป็น JSON
 5. `ProductListComponent` แสดงรายการสินค้าและจำนวนคงเหลือ; สินค้าที่หมด เช่น P004 จะเลือกไม่ได้
 6. `OrderFormComponent` ตรวจจำนวนเป็นจำนวนเต็มบวกและไม่เกินสต็อกก่อนส่ง และคำนวณ “ยอดรวมประมาณ” จากราคาที่ server ส่งมา (ฝั่ง client เป็นเพียง preview)
@@ -84,8 +84,8 @@ curl http://localhost:8080/api/products
 ```
 
 3. Nginx proxy ไปที่ `OrderController.createOrder()`; `@Valid` ตรวจ `CreateOrderRequest` (`productId` ต้องไม่ว่าง, `quantity` ต้องเป็นจำนวนเต็มบวก)
-4. `OrderService.createOrder()` ทำงานภายใน `@Transactional`:
-   - อ่านสินค้าจาก `products` ด้วย `productRepository.findById(productId)`; ถ้าไม่พบคืน `404`
+4. `OrderServiceImpl.createOrder()` ทำงานภายใน `@Transactional`:
+   - อ่านสินค้าจาก `products` ด้วย `productRepository.findById(productId)` (JdbcTemplate); ถ้าไม่พบคืน `404`
    - ใช้ `decrementStockIfAvailable()` ตัด stock แบบ atomic:
 
 ```sql
@@ -96,12 +96,12 @@ UPDATE products
 ```
 
    - ถ้า update ได้ 0 แถว แปลว่า stock ไม่พอ คืน `409`
-   - สร้าง `Order` โดยใช้ราคาจาก database (`product.getPrice()`), `status = COMPLETED`, แล้ว `saveAndFlush()`
+   - สร้าง `Order` โดยใช้ราคาจาก database (`product.getPrice()`), `status = COMPLETED`, แล้ว `orderRepository.save(order)` ซึ่ง insert ผ่าน `JdbcTemplate` และดึง `id` ที่ generate กลับมา
    - `created_at` ถูกกำหนดโดย database (`DEFAULT CURRENT_TIMESTAMP`)
    - ถ้า insert order ล้มเหลว `@Transactional` จะ rollback การตัด stock ด้วย
    - สำเร็จแล้วคืน `201` พร้อม `{ orderId, productId, quantity, totalAmount }`
 
-5. `ApiExceptionHandler` map error เป็น `ProblemDetail`: `400` request ไม่ถูกต้อง, `404` ไม่พบสินค้า, `409` stock ไม่พอ, `500` unexpected error (ไม่ leak รายละเอียด)
+5. `ApiExceptionHandler` (`exception/`) map error เป็น `ProblemDetail`: `400` request ไม่ถูกต้อง, `404` ไม่พบสินค้า, `409` stock ไม่พอ, `500` unexpected error (ไม่ leak รายละเอียด)
 
 ![เลือก P001 Keyboard จำนวน 2 แสดงยอดรวมประมาณ 2,400 บาท](images/tutorial-02-order-form.png)
 

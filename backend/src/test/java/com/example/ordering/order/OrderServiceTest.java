@@ -14,8 +14,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.example.ordering.product.Product;
-import com.example.ordering.product.ProductRepository;
+import com.example.ordering.entity.Order;
+import com.example.ordering.entity.Product;
+import com.example.ordering.exception.InsufficientStockException;
+import com.example.ordering.exception.InvalidOrderException;
+import com.example.ordering.exception.ProductNotFoundException;
+import com.example.ordering.model.request.CreateOrderRequest;
+import com.example.ordering.repository.OrderRepository;
+import com.example.ordering.repository.ProductRepository;
+import com.example.ordering.service.Impl.OrderServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -27,7 +34,7 @@ class OrderServiceTest {
     private OrderRepository orderRepository;
 
     @InjectMocks
-    private OrderService orderService;
+    private OrderServiceImpl orderService;
 
     @Test
     void createOrder_whenStockIsInsufficient_throwsConflictAndDoesNotSaveOrder() {
@@ -39,7 +46,7 @@ class OrderServiceTest {
                 InsufficientStockException.class,
                 () -> orderService.createOrder(new CreateOrderRequest("P003", 3)));
 
-        verify(orderRepository, never()).saveAndFlush(any(Order.class));
+        verify(orderRepository, never()).save(any(Order.class));
     }
 
     @Test

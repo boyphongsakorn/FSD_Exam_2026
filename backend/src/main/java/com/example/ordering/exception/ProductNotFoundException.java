@@ -1,4 +1,4 @@
-package com.example.ordering.order;
+package com.example.ordering.exception;
 
 public class ProductNotFoundException extends RuntimeException {
 

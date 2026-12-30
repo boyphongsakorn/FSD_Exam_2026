@@ -17,6 +17,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.example.ordering.exception.InsufficientStockException;
+import com.example.ordering.model.request.CreateOrderRequest;
+import com.example.ordering.service.OrderService;
+
 @SpringBootTest
 @ActiveProfiles("test")
 class OrderConcurrencyIntegrationTest {

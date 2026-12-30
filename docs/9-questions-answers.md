@@ -31,7 +31,7 @@
 - **PK:** `products.id` ระบุสินค้า, `orders.id` ระบุ order ใช้อ้างอิงเป็น `orderId`
 - **FK:** `orders.product_id → products.id` การันตีว่า order ต้องอ้างถึงสินค้าที่มีจริง
 - **Index:** `idx_orders_product_id` บน `orders(product_id)` ช่วย JOIN/group รายงานยอดขายและค้น order ตามสินค้า ลด full scan
-- **ถ้าตัด stock สำเร็จแต่ insert order ล้มเหลว:** ต้อง rollback การตัด stock ด้วย ไม่เช่นนั้น stock หายโดยไม่มี order; ใช้ `@Transactional` และ `saveAndFlush` เพื่อให้ database undo ทั้งหมด
+- **ถ้าตัด stock สำเร็จแต่ insert order ล้มเหลว:** ต้อง rollback การตัด stock ด้วย ไม่เช่นนั้น stock หายโดยไม่มี order; ใช้ `@Transactional` ครอบ `OrderServiceImpl` และให้ `OrderRepositoryImpl` insert ผ่าน `JdbcTemplate` ใน transaction เดียวกัน database จึง undo ทั้งหมด
 - SQL รายงานยอดขายดูที่ [`docs/sales-report.sql`](sales-report.sql)
 
 ## ข้อ 5: Code Review & Software Engineering
@@ -48,52 +48,54 @@
 **Pseudocode refactor (Java):**
 
 ```java
-// Controller: รับ HTTP + validate DTO แล้ว delegate ไป Service
-@PostMapping("/api/orders")
-ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
-    OrderResponse result = orderService.createOrder(request);
-    return ResponseEntity.status(HttpStatus.CREATED).body(result); // 201
+// controller/OrderController.java: รับ HTTP + validate DTO แล้ว delegate ไป Service
+@PostMapping
+@ResponseStatus(HttpStatus.CREATED)
+OrderResponse createOrder(@Valid @RequestBody CreateOrderRequest request) {
+    return orderService.createOrder(request); // 201
 }
 
-// Service: business logic ทั้งหมดอยู่ใน transaction เดียว
+// service/Impl/OrderServiceImpl.java: business logic ทั้งหมดอยู่ใน transaction เดียว
 @Transactional
 OrderResponse createOrder(CreateOrderRequest request) {
-    validateProductIdAndQuantity(request); // ว่าง/ไม่ใช่จำนวนเต็มบวก -> 400
+    validate(request); // productId ว่าง/quantity ไม่ใช่จำนวนเต็มบวก -> 400
 
-    Product product = productRepository.findById(request.productId())
-            .orElseThrow(() -> new ProductNotFoundException(request.productId())); // 404
+    Product product = productRepository.findById(request.getProductId())
+            .orElseThrow(() -> new ProductNotFoundException(request.getProductId())); // 404
 
     int updated = productRepository.decrementStockIfAvailable(
-            request.productId(), request.quantity());
+            request.getProductId(), request.getQuantity());
     if (updated == 0) {
-        throw new InsufficientStockException(request.productId()); // 409
+        throw new InsufficientStockException(request.getProductId()); // 409
     }
 
-    Order order = orderRepository.saveAndFlush(new Order(
-            request.productId(),
-            request.quantity(),
+    Order saved = orderRepository.save(new Order(
+            null,
+            request.getProductId(),
+            request.getQuantity(),
             product.getPrice(),          // ใช้ราคาจาก DB เท่านั้น
-            OrderStatus.COMPLETED));
-    // saveAndFlush ทำให้ DB error เกิดใน transaction นี้ -> rollback ทั้ง stock และ order
+            OrderStatus.COMPLETED,
+            null));
+    // insert ผ่าน JdbcTemplate ใน transaction เดียวกัน; ถ้า DB error จะ rollback ทั้ง stock และ order
 
-    long totalAmount = (long) product.getPrice() * request.quantity();
-    return new OrderResponse(order.getId(), request.productId(),
-            request.quantity(), totalAmount);
+    long totalAmount = (long) product.getPrice() * request.getQuantity();
+    return new OrderResponse(saved.getId(), request.getProductId(),
+            request.getQuantity(), totalAmount);
 }
 
-// Repository: atomic conditional update กัน oversell
-@Modifying(clearAutomatically = true, flushAutomatically = true)
-@Query("""
-        UPDATE Product p
-           SET p.stock = p.stock - :quantity
-         WHERE p.id = :productId
-           AND p.stock >= :quantity
-        """)
-int decrementStockIfAvailable(@Param("productId") String productId,
-                              @Param("quantity") int quantity);
+// repository/Impl/ProductRepositoryImpl.java: atomic conditional update กัน oversell
+public int decrementStockIfAvailable(String productId, int quantity) {
+    String sql = """
+            UPDATE products
+               SET stock = stock - ?
+             WHERE id = ?
+               AND stock >= ?
+            """;
+    return jdbcTemplate.update(sql, quantity, productId, quantity);
+}
 ```
 
-`@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}` (โค้ดจริงอยู่ใน `backend/src/main/java/com/example/ordering/`)
+`controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/` แยกความรับผิดชอบแบบเดียวกับ `eag_formback-end`; `@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice` ใน `exception/`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}` (โค้ดจริงอยู่ใน `backend/src/main/java/com/example/ordering/`)
 
 **ข้อดีต่อการทดสอบ/ดูแล:** test handler ได้ด้วยการ mock service, test business rule ใน service ได้โดยไม่ต้องมี HTTP, test SQL/transaction ใน repository และแก้กฎราคา/stock โดยไม่กระทบ layer HTTP
 
@@ -139,7 +141,7 @@ int decrementStockIfAvailable(@Param("productId") String productId,
 ### ข้อ 9: Security & Technical Fundamentals
 
 - **Authentication vs Authorization:** authentication คือพิสูจน์ว่าเป็นใคร (เช่น พนักงาน login) ส่วน authorization คือตรวจว่าทำอะไรได้ (เช่น พนักงานสร้าง order ได้ แต่ยกเลิก order ของคนอื่นหรือแก้ราคาไม่ได้)
-- **SQL Injection:** ใช้ prepared statement/parameterized query (Spring Data JPA bind parameter) ห้ามต่อ string จาก input เข้า SQL โดยตรง, validate input และให้ DB user สิทธิ์น้อยที่สุด
+- **SQL Injection:** ใช้ prepared statement/parameterized query (`JdbcTemplate` ใช้ `?` placeholder) ห้ามต่อ string จาก input เข้า SQL โดยตรง, validate input และให้ DB user สิทธิ์น้อยที่สุด
 - **DB password/config:** ห้าม commit secret ลง repo; ใช้ environment variable/secret manager, แยก config ต่อ environment และ rotate รหัสผ่านเป็นระยะ
 - **Library มี vulnerability:** เช็คด้วย CVE alerts, ประเมินความรุนแรง, อัปเกรดเป็นเวอร์ชันที่แก้แล้วพร้อมรัน test, ถ้ายังไม่มี fix ให้ใช้มาตรการลดความเสี่ยงชั่วคราวและติดตามกำหนด
 - **JWT/OAuth token ฝั่ง server:** ตรวจ signature, issuer, audience, algorithm ที่อนุญาต (ห้าม `none`), `exp`, `nbf` (เผื่อ clock skew เล็กน้อย), type/scope/role และนโยบาย revoke; ห้ามเชื่อ claim ก่อนตรวจ signature และใช้ HTTPS

@@ -1,4 +1,4 @@
-package com.example.ordering.order;
+package com.example.ordering.constants;
 
 public enum OrderStatus {
     COMPLETED

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-labelledby="title desc">
   <title id="title">Order flow from Angular UI to PostgreSQL</title>
-  <desc id="desc">Angular UI calls Nginx proxy, Spring Boot Controller, OrderService with transaction, JPA repositories, and PostgreSQL.</desc>
+  <desc id="desc">Angular UI calls Nginx proxy, Spring Boot Controller, OrderService with transaction, JDBC repositories using JdbcTemplate, and PostgreSQL.</desc>
   <defs>
     <style>
       .bg { fill: #f8fafc; }
@@ -58,15 +58,15 @@
   <text class="small" x="826" y="152">1. validate productId + quantity (จำนวนเต็มบวก)</text>
   <text class="small" x="826" y="176">2. findById(productId) → 404 ถ้าไม่พบ</text>
   <text class="small" x="826" y="200">3. decrementStockIfAvailable() → 409 ถ้า stock ไม่พอ</text>
-  <text class="small" x="826" y="224">4. saveAndFlush(Order) ด้วยราคาจาก DB, status COMPLETED</text>
+  <text class="small" x="826" y="224">4. orderRepository.save(Order) ด้วยราคาจาก DB, status COMPLETED</text>
   <text class="small" x="826" y="248">5. คืน OrderResponse; error ใด ๆ rollback ทั้ง transaction</text>
 
   <!-- Repositories -->
   <rect class="step repo" x="526" y="350" width="250" height="134" />
-  <text class="label" x="546" y="382">JPA Repositories</text>
-  <text class="small" x="546" y="408">ProductRepository</text>
-  <text class="small" x="546" y="430">OrderRepository</text>
-  <text class="code" x="546" y="458">@Modifying @Query UPDATE</text>
+  <text class="label" x="546" y="382">JDBC Repositories</text>
+  <text class="small" x="546" y="408">ProductRepositoryImpl</text>
+  <text class="small" x="546" y="430">OrderRepositoryImpl</text>
+  <text class="code" x="546" y="458">JdbcTemplate · PreparedStatement</text>
 
   <!-- PostgreSQL -->
   <rect class="step db" x="846" y="350" width="398" height="134" />
@@ -87,7 +87,7 @@
   <text class="arrow-label" x="748" y="180">service call</text>
   <!-- Service -> Repositories (down-left) -->
   <path class="arrow" d="M860 288 V320 H700 V342" />
-  <text class="arrow-label" x="748" y="314">JPA</text>
+  <text class="arrow-label" x="734" y="314">repository</text>
   <!-- Repositories -> PostgreSQL -->
   <path class="arrow" d="M776 417 H838" />
   <text class="arrow-label" x="778" y="406">SQL</text>

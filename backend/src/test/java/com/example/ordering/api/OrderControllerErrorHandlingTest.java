@@ -14,8 +14,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.example.ordering.order.OrderController;
-import com.example.ordering.order.OrderService;
+import com.example.ordering.controller.OrderController;
+import com.example.ordering.exception.ApiExceptionHandler;
+import com.example.ordering.service.OrderService;
 
 @WebMvcTest(controllers = OrderController.class)
 @Import(ApiExceptionHandler.class)
