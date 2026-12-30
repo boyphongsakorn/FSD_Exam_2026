@@ -9,12 +9,15 @@
 | Database | PostgreSQL 15 |
 | Runtime | Docker Compose |
 
-โครงสร้าง backend แยกตาม layer แบบ `eag_formback-end`: `controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/`, `constants/`, `exception/`
+โครงสร้าง backend แยกตาม layer: `controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/`, `constants/`, `exception/`
 
 ## เอกสาร
 
+- [เอกสาร Database Schema และคำอธิบายการใช้ของที่เตรียมไว้ (Word)](docs/Database-Schema-and-Usage-TH.docx)
+- [เอกสารผลการทดสอบและคำตอบข้อ 1–9 พร้อมสาธิต Order Flow (Word)](docs/Test-and-Answers-1-9-TH.docx)
 - [คำตอบทั้ง 9 ข้อ](docs/9-questions-answers.md)
 - [Tutorial: Order Flow จาก UI → API → Database](docs/order-flow-tutorial.md) (พร้อมภาพประกอบ)
+- [Source code ZIP](FSD_Exam_2026-source.zip)
 
 > รายละเอียดแบบเต็มภาษาอังกฤษเก็บไว้ที่ [`OLDREADME.md`](OLDREADME.md)
 

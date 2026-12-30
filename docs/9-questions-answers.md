@@ -61,7 +61,8 @@ OrderResponse createOrder(CreateOrderRequest request) {
     validate(request); // productId ว่าง/quantity ไม่ใช่จำนวนเต็มบวก -> 400
 
     Product product = productRepository.findById(request.getProductId())
-            .orElseThrow(() -> new ProductNotFoundException(request.getProductId())); // 404
+            .orElseThrow(() -> new ProductNotFoundException(
+                    request.getProductId())); // 404
 
     int updated = productRepository.decrementStockIfAvailable(
             request.getProductId(), request.getQuantity());
@@ -76,7 +77,8 @@ OrderResponse createOrder(CreateOrderRequest request) {
             product.getPrice(),          // ใช้ราคาจาก DB เท่านั้น
             OrderStatus.COMPLETED,
             null));
-    // insert ผ่าน JdbcTemplate ใน transaction เดียวกัน; ถ้า DB error จะ rollback ทั้ง stock และ order
+    // insert ผ่าน JdbcTemplate ใน transaction เดียวกัน;
+    // ถ้า DB error จะ rollback ทั้ง stock และ order
 
     long totalAmount = (long) product.getPrice() * request.getQuantity();
     return new OrderResponse(saved.getId(), request.getProductId(),
@@ -95,7 +97,7 @@ public int decrementStockIfAvailable(String productId, int quantity) {
 }
 ```
 
-`controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/` แยกความรับผิดชอบแบบเดียวกับ `eag_formback-end`; `@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice` ใน `exception/`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}` (โค้ดจริงอยู่ใน `backend/src/main/java/com/example/ordering/`)
+`controller/`, `model/request/`, `model/response/`, `service/` + `service/Impl/`, `repository/` + `repository/Impl/`, `entity/` แยกความรับผิดชอบตาม layer มาตรฐาน; `@Valid` และ `ApiExceptionHandler` (`@RestControllerAdvice` ใน `exception/`) แปลง `InvalidOrderException` → `400`, `ProductNotFoundException` → `404`, `InsufficientStockException` → `409` เป็น `ProblemDetail`; สำเร็จคืน `201` พร้อม `{orderId, productId, quantity, totalAmount}` (โค้ดจริงอยู่ใน `backend/src/main/java/com/example/ordering/`)
 
 **ข้อดีต่อการทดสอบ/ดูแล:** test handler ได้ด้วยการ mock service, test business rule ใน service ได้โดยไม่ต้องมี HTTP, test SQL/transaction ใน repository และแก้กฎราคา/stock โดยไม่กระทบ layer HTTP
 

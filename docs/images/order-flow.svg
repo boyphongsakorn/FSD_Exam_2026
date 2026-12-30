@@ -1,99 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" role="img" aria-labelledby="title desc">
   <title id="title">Order flow from Angular UI to PostgreSQL</title>
   <desc id="desc">Angular UI calls Nginx proxy, Spring Boot Controller, OrderService with transaction, JDBC repositories using JdbcTemplate, and PostgreSQL.</desc>
   <defs>
     <style>
-      .bg { fill: #f8fafc; }
-      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 14; }
-      .step { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 14; }
-      .ui { stroke: #2563eb; }
-      .api { stroke: #7c3aed; }
-      .svc { stroke: #059669; }
-      .repo { stroke: #d97706; }
-      .db { stroke: #dc2626; }
-      .title { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
-      .subtitle { font: 400 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
-      .label { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
-      .small { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
-      .code { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #334155; }
-      .arrow { stroke: #64748b; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
-      .arrow-label { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #334155; }
-      .badge { font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      text { font-family: Tahoma, Arial, sans-serif; }
+      .bg { fill: #ffffff; }
+      .step { fill: #ffffff; stroke: #666666; stroke-width: 2; rx: 0; }
+      .ui { stroke: #000000; }
+      .api { stroke: #000000; }
+      .svc { stroke: #000000; }
+      .repo { stroke: #000000; }
+      .db { stroke: #000000; }
+      .title { font-size: 24px; font-weight: 700; fill: #000000; }
+      .subtitle { font-size: 15px; fill: #333333; }
+      .label { font-size: 20px; font-weight: 700; fill: #000000; }
+      .small { font-size: 15px; fill: #333333; }
+      .code { font-family: Menlo, Consolas, monospace; font-size: 14px; font-weight: 600; fill: #222222; }
+      .arrow { stroke: #444444; stroke-width: 3; fill: none; marker-end: url(#arrowhead); }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #222222; }
+      .footer { font-size: 14px; fill: #333333; }
     </style>
     <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
-      <path d="M0,0 L10,4 L0,8 Z" fill="#64748b" />
+      <path d="M0,0 L10,4 L0,8 Z" fill="#444444" />
     </marker>
   </defs>
 
-  <rect class="bg" width="1280" height="560" />
-  <text class="title" x="36" y="42">Order Flow: Angular UI → Nginx → Spring Boot → PostgreSQL</text>
-  <text class="subtitle" x="36" y="68">1 order = 1 product · ราคาและ stock มาจาก server · ตัด stock แบบ atomic ใน transaction เดียว</text>
+  <rect class="bg" width="960" height="660" />
+  <text class="title" x="24" y="38">Order Flow: Angular UI → Nginx → Spring Boot → PostgreSQL</text>
+  <text class="subtitle" x="24" y="64">1 order = 1 product · ราคาและ stock มาจาก server · ตัด stock แบบ atomic ใน transaction เดียว</text>
 
   <!-- Angular UI -->
-  <rect class="step ui" x="36" y="116" width="190" height="150" />
-  <text class="label" x="56" y="148">Angular UI</text>
-  <text class="small" x="56" y="174">OrderPageComponent</text>
-  <text class="small" x="56" y="196">ProductList / OrderForm</text>
-  <text class="code" x="56" y="224">GET /api/products</text>
-  <text class="code" x="56" y="246">POST /api/orders</text>
+  <rect class="step ui" x="24" y="90" width="240" height="136" />
+  <text class="label" x="44" y="122">Angular UI</text>
+  <text class="small" x="44" y="148">OrderPageComponent</text>
+  <text class="small" x="44" y="170">ProductList / OrderForm</text>
+  <text class="code" x="44" y="194">GET /api/products</text>
+  <text class="code" x="44" y="216">POST /api/orders</text>
 
   <!-- Nginx -->
-  <rect class="step api" x="286" y="116" width="180" height="150" />
-  <text class="label" x="306" y="148">Nginx</text>
-  <text class="small" x="306" y="174">frontend container</text>
-  <text class="small" x="306" y="196">proxy /api/*</text>
-  <text class="code" x="306" y="224">→ backend:8080</text>
+  <rect class="step api" x="320" y="90" width="160" height="136" />
+  <text class="label" x="340" y="122">Nginx</text>
+  <text class="small" x="340" y="148">frontend container</text>
+  <text class="small" x="340" y="170">proxy /api/*</text>
+  <text class="code" x="340" y="196">→ backend:8080</text>
 
   <!-- Spring Controller -->
-  <rect class="step api" x="526" y="116" width="220" height="150" />
-  <text class="label" x="546" y="148">Controller</text>
-  <text class="small" x="546" y="174">ProductController</text>
-  <text class="small" x="546" y="196">OrderController</text>
-  <text class="code" x="546" y="224">@Valid CreateOrderRequest</text>
-  <text class="code" x="546" y="246">201 / 400 / 404 / 409</text>
+  <rect class="step api" x="536" y="90" width="400" height="136" />
+  <text class="label" x="556" y="122">Controller</text>
+  <text class="small" x="556" y="148">ProductController</text>
+  <text class="small" x="556" y="170">OrderController</text>
+  <text class="code" x="556" y="194">@Valid CreateOrderRequest</text>
+  <text class="code" x="556" y="216">201 / 400 / 404 / 409</text>
 
   <!-- Spring Service -->
-  <rect class="step svc" x="806" y="94" width="438" height="194" />
-  <text class="label" x="826" y="126">OrderService · @Transactional</text>
-  <text class="small" x="826" y="152">1. validate productId + quantity (จำนวนเต็มบวก)</text>
-  <text class="small" x="826" y="176">2. findById(productId) → 404 ถ้าไม่พบ</text>
-  <text class="small" x="826" y="200">3. decrementStockIfAvailable() → 409 ถ้า stock ไม่พอ</text>
-  <text class="small" x="826" y="224">4. orderRepository.save(Order) ด้วยราคาจาก DB, status COMPLETED</text>
-  <text class="small" x="826" y="248">5. คืน OrderResponse; error ใด ๆ rollback ทั้ง transaction</text>
+  <rect class="step svc" x="24" y="282" width="480" height="176" />
+  <text class="label" x="44" y="314">OrderService · @Transactional</text>
+  <text class="small" x="44" y="342">1. validate productId + quantity (จำนวนเต็มบวก)</text>
+  <text class="small" x="44" y="366">2. findById(productId) → 404 ถ้าไม่พบ</text>
+  <text class="small" x="44" y="390">3. decrementStockIfAvailable() → 409 ถ้า stock ไม่พอ</text>
+  <text class="small" x="44" y="414">4. orderRepository.save(Order) · ราคา DB · COMPLETED</text>
+  <text class="small" x="44" y="438">5. คืน OrderResponse; error ใด ๆ rollback ทั้ง transaction</text>
 
   <!-- Repositories -->
-  <rect class="step repo" x="526" y="350" width="250" height="134" />
-  <text class="label" x="546" y="382">JDBC Repositories</text>
-  <text class="small" x="546" y="408">ProductRepositoryImpl</text>
-  <text class="small" x="546" y="430">OrderRepositoryImpl</text>
-  <text class="code" x="546" y="458">JdbcTemplate · PreparedStatement</text>
+  <rect class="step repo" x="560" y="300" width="376" height="144" />
+  <text class="label" x="580" y="332">JDBC Repositories</text>
+  <text class="small" x="580" y="358">ProductRepositoryImpl</text>
+  <text class="small" x="580" y="380">OrderRepositoryImpl</text>
+  <text class="code" x="580" y="406">JdbcTemplate</text>
 
   <!-- PostgreSQL -->
-  <rect class="step db" x="846" y="350" width="398" height="134" />
-  <text class="label" x="866" y="382">PostgreSQL 15 · ordering</text>
-  <text class="code" x="866" y="410">products(id, name, price, stock)</text>
-  <text class="code" x="866" y="434">orders(id, product_id, quantity,</text>
-  <text class="code" x="866" y="456">       unit_price, status, created_at)</text>
+  <rect class="step db" x="24" y="492" width="912" height="104" />
+  <text class="label" x="44" y="522">PostgreSQL 15 · ordering</text>
+  <text class="code" x="44" y="548">products(id, name, price, stock)</text>
+  <text class="code" x="44" y="572">orders(id, product_id, quantity, unit_price, status, created_at)</text>
 
   <!-- Arrows -->
-  <!-- UI -> Nginx -->
-  <path class="arrow" d="M226 191 H278" />
-  <text class="arrow-label" x="230" y="180">/api</text>
-  <!-- Nginx -> Controller -->
-  <path class="arrow" d="M466 191 H518" />
-  <text class="arrow-label" x="468" y="180">HTTP</text>
-  <!-- Controller -> Service -->
-  <path class="arrow" d="M746 191 H798" />
-  <text class="arrow-label" x="748" y="180">service call</text>
-  <!-- Service -> Repositories (down-left) -->
-  <path class="arrow" d="M860 288 V320 H700 V342" />
-  <text class="arrow-label" x="734" y="314">repository</text>
-  <!-- Repositories -> PostgreSQL -->
-  <path class="arrow" d="M776 417 H838" />
-  <text class="arrow-label" x="778" y="406">SQL</text>
-  <!-- PostgreSQL back to Service -->
-  <path class="arrow" d="M1080 350 V312 H1050" />
-  <text class="arrow-label" x="1084" y="330">rows</text>
+  <path class="arrow" d="M264 158 H314" />
+  <text class="arrow-label" x="272" y="148">/api</text>
+  <path class="arrow" d="M480 158 H530" />
+  <text class="arrow-label" x="488" y="148">HTTP</text>
+  <path class="arrow" d="M700 226 V250 H276 V274" />
+  <text class="arrow-label" x="330" y="244">call service</text>
+  <path class="arrow" d="M504 370 H552" />
+  <text class="arrow-label" x="516" y="360">repo</text>
+  <path class="arrow" d="M748 444 V484" />
+  <text class="arrow-label" x="756" y="470">SQL</text>
 
-  <text class="small" x="36" y="530">ผลลัพธ์สำเร็จ: POST /api/orders → 201 { orderId, productId, quantity, totalAmount }; UI แสดง success banner และโหลด GET /api/products ใหม่</text>
+  <text class="footer" x="24" y="622">ผลลัพธ์สำเร็จ: POST /api/orders → 201 { orderId, productId, quantity, totalAmount }</text>
+  <text class="footer" x="24" y="642">UI แสดง success banner และโหลด GET /api/products ใหม่เพื่อแสดง stock ล่าสุด</text>
 </svg>
